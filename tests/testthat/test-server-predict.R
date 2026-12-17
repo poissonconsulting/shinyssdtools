@@ -343,9 +343,10 @@ test_that("CL table is of the current fit when its estimate is unchanged (#129)"
       cl_b <- session$returned$predict_cl()
 
       est_b <- ssdtools::ssd_hc_bcanz(fit_b, proportion = 0.05, average = FALSE)
+      cl_b_dists <- cl_b[match(est_b$dist, cl_b$dist), ]
       expect_equal(
-        cl_b$est[match(est_b$dist, cl_b$dist)],
-        signif(est_b$est, 3)
+        cl_b_dists$est,
+        ssdtools::ssd_round(est_b$est, se = cl_b_dists$se)
       )
       expect_false(identical(cl_a, cl_b))
     }

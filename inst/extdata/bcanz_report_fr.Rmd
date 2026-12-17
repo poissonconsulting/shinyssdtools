@@ -78,8 +78,13 @@ params$model_average_plot
 
 # L'estimation de la concentration présentant un risque ou une protection
 ```{r, message=FALSE, warning=FALSE}
+format_rounded <- function(x) {
+  vapply(x, format, character(1), scientific = FALSE, digits = 15)
+}
+
 params$pred_cl |>
-  kable(digits = 3) %>%
+  mutate(across(c("est", "se", "lcl", "ucl"), format_rounded)) |>
+  kable(align = "r") %>%
   kable_styling(full_width = FALSE)
 ```
 
@@ -87,6 +92,7 @@ Tableau 2. L'estimation de la concentration présentant un risque ou une protect
 «HCx» est le % d'espèces affectées ; «PCx» est le % d'espèces protégées ; «est» est l'estimation de la concentration moyennée par le modèle ; «se» est l'erreur standard de l'estimation basée sur le bootstrap ; «lcl» et «ucl» sont les limites de confiance inférieure et supérieure de 95 % basées sur le bootstrap ; «nboot» est le nombre d'simulations bootstrap ; «pboot» est la proportion d'simulations bootstrap qui ont convergé. 
 L'estimation moyenne du modèle est calculée en traitant la distribution comme une distribution de mélange unique et pondérée. 
 Les distributions dont la différence AIC absolue est supérieure à un delta par défaut de 9,21 (correspondant à un poids ne dépassant pas 0,01) sont exclues avant le bootstrap.
+L'erreur standard («se») est arrondie à un chiffre significatif, et «est», «lcl» et «ucl» sont arrondis à la décimale du premier chiffre significatif de l'erreur standard arrondie (ou à un chiffre significatif lorsque l'erreur standard dépasse la valeur), conformément aux Australian and New Zealand Guidelines for Fresh and Marine Water Quality.
 
 \newpage
 

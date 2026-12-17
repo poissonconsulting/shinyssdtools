@@ -349,7 +349,8 @@ calculate_threshold_conc <- function(fit, thresh, digits = 3) {
 #' @param x A fitdists object from ssd_fit_bcanz()
 #' @param percent Numeric percent of species affected (0-100 scale)
 #' @param nboot Integer number of bootstrap samples for confidence intervals
-#' @return Data frame with columns: dist, est, se, lcl, ucl, wt
+#' @return Data frame with columns: dist, est, se, lcl, ucl, wt.
+#'   The estimates and limits are rounded by `ssdtools::ssd_hc_bcanz()`.
 #' @keywords internal
 ssd_hc_ave <- function(x, percent, nboot) {
   dist <- ssdtools::ssd_hc_bcanz(
@@ -376,14 +377,15 @@ ssd_hc_ave <- function(x, percent, nboot) {
   }
 
   dplyr::bind_rows(ave, dist) |>
-    dplyr::mutate_at(c("est", "se", "ucl", "lcl", "wt"), ~ signif(., 3))
+    dplyr::mutate(wt = signif(.data$wt, 3))
 }
 
 #' Calculate hazard percent with confidence intervals
 #' @param x A fitdists object from ssd_fit_bcanz()
 #' @param conc Numeric concentration value
 #' @param nboot Integer number of bootstrap samples for confidence intervals
-#' @return Data frame with columns: dist, est, se, lcl, ucl, wt
+#' @return Data frame with columns: dist, est, se, lcl, ucl, wt.
+#'   The estimates and limits are rounded by `ssdtools::ssd_hp_bcanz()`.
 #' @keywords internal
 ssd_hp_ave <- function(x, conc, nboot) {
   dist <- ssdtools::ssd_hp_bcanz(
@@ -412,7 +414,7 @@ ssd_hp_ave <- function(x, conc, nboot) {
   }
 
   dplyr::bind_rows(ave, dist) |>
-    dplyr::mutate_at(c("est", "se", "ucl", "lcl", "wt"), ~ signif(., 3))
+    dplyr::mutate(wt = signif(.data$wt, 3))
 }
 
 #' Format R code with proper styling

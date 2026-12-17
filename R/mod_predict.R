@@ -1006,8 +1006,7 @@ mod_predict_server <- function(
       waiter::waiter_hide()
       y
     }) |>
-      # The fit too: other fits can have the same estimate to 3 significant
-      # figures (#129).
+      # The fit too: other fits can have the same rounded estimate (#129).
       bindCache(fit_mod$fit_dist(), thresh_rv$percent, thresh_rv$conc, input$bootSamp) |>
       bindEvent(input$getCl)
 

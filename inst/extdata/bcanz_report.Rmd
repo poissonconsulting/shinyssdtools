@@ -80,8 +80,13 @@ params$model_average_plot
 
 # Estimated hazardous/protective concentration
 ```{r, message=FALSE, warning=FALSE}
+format_rounded <- function(x) {
+  vapply(x, format, character(1), scientific = FALSE, digits = 15)
+}
+
 params$pred_cl |>
-  kable(digits = 3) %>%
+  mutate(across(c("est", "se", "lcl", "ucl"), format_rounded)) |>
+  kable(align = "r") %>%
   kable_styling(full_width = FALSE)
 ```
 
@@ -89,6 +94,7 @@ Table 2. The estimated hazardous/protective concentrations.
 'HCx' is the % species affected; 'PCx' is the % species protected; 'est' is the model-averaged estimate of the concentration; 'se' is the bootstrap based standard error of the estimate; 'lcl' and 'ucl' are the bootstrapped based lower and upper 95% confidence limits; 'nboot' is the number of bootstrap samples; 'pboot' is the proportion of bootstrap samples that converged. 
 The model-averaged estimate(s) is calculated by treating the distribution as a single weighted mixture distribution. 
 Distributions with an absolute AIC difference greater than a default delta of 9.21 (corresponding to a weight of no more than 0.01) are excluded prior to bootstrapping.
+The 'se' is rounded to one significant figure, and 'est', 'lcl', and 'ucl' are rounded to the decimal place of the first significant figure of the rounded 'se' (or to one significant figure where the 'se' exceeds the value), following the Australian and New Zealand Guidelines for Fresh and Marine Water Quality.
 
 \newpage
 
