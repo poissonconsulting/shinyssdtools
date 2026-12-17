@@ -37,6 +37,10 @@ library(ggplot2)
 library(knitr)
 library(dplyr)
 library(kableExtra)
+
+non_bcanz <- params$non_bcanz_dists
+non_bcanz <- non_bcanz[!is.na(non_bcanz)]
+bcanz <- setdiff(params$dists, non_bcanz)
 ```
 
 This report was generated through the [ssdtools Shiny app](https://bcgov-env.shinyapps.io/ssdtools)
@@ -45,25 +49,11 @@ The app is built from the R package [ssdtools](https://cran.r-project.org/web/pa
 
 **Toxicant:** `r params$toxicant`   
 **Report created:** `r format(Sys.Date(), "%Y-%m-%d")`    
-**Input distributions:** `r params$dists`  
+**BCANZ distributions:** `r bcanz`  
+**Non-BCANZ distributions:** `r if (length(non_bcanz)) non_bcanz else "none"`  
 **ssdtools version:** `r utils::packageVersion("ssdtools")`  
 **shinyssdtools version:** `r utils::packageVersion("shinyssdtools")`  
 **R version:** `r gsub("R version ", "", R.version$version.string)`   
-
-```{r, results="asis"}
-non_bcanz <- params$non_bcanz_dists
-non_bcanz <- non_bcanz[!is.na(non_bcanz)]
-if (length(non_bcanz)) {
-  cat(
-    "**Note:** The distribution set includes ",
-    paste0("`", non_bcanz, "`", collapse = ", "),
-    ", which ", if (length(non_bcanz) == 1) "is" else "are",
-    " not in the default BCANZ distribution set. ",
-    "The distributions were fitted with `ssd_fit_dists()` using the settings of `ssd_fit_bcanz()`.\n",
-    sep = ""
-  )
-}
-```
 
 \newpage
 
