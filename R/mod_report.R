@@ -241,7 +241,8 @@ mod_report_server <- function(
           package = "shinyssdtools",
           file.path("extdata", tr("ui_bcanz_file", trans))
         ),
-        temp_report
+        temp_report,
+        overwrite = TRUE
       )
 
       temp_html <- tempfile(fileext = ".html")
@@ -316,7 +317,8 @@ mod_report_server <- function(
             package = "shinyssdtools",
             file.path("extdata", tr("ui_bcanz_file", trans))
           ),
-          temp_report
+          temp_report,
+          overwrite = TRUE
         )
         params <- params_list()
         render_env <- new.env(parent = globalenv())
