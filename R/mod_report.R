@@ -206,6 +206,7 @@ mod_report_server <- function(
       toxicant <- input$toxicant
       data <- data_mod$clean_data()
       dists <- fit_mod$dists()
+      non_bcanz_dists <- fit_mod$non_bcanz_dists()
       fit_plot <- fit_mod$fit_plot()
       gof_table <- fit_mod$gof_table()
       model_average_plot <- predict_mod$model_average_plot()
@@ -215,6 +216,7 @@ mod_report_server <- function(
         toxicant = toxicant,
         data = data,
         dists = dists,
+        non_bcanz_dists = non_bcanz_dists,
         fit_plot = fit_plot,
         gof_table = gof_table,
         model_average_plot = model_average_plot,

@@ -6,7 +6,8 @@
 The fitted distributions plot includes the model average estimates. 
 Note that if two or more models have overlapping fits then support for this model shape will be over inflated in the model averaged parameters.  
 Please see the article [here](https://bcgov.github.io/ssdtools/articles/distributions.html) for more information.  
-Click `Update fit` to update the outputs after changing selected distributions or data rescaling option. 
+Click `Update fit` to update the outputs after changing selected distributions or data rescaling option.  
+Only the BCANZ distributions are offered by default. Check `Allow non-BCANZ distributions` to also offer the burrIII3, gompertz, and llogis_llogis distributions. These are fitted with the same settings as the BCANZ distributions, and the BCANZ report notes their use.  
 3. **Select whether to rescale data**
 This specifies whether to leave the concentration values unchanged (unchecked) or to rescale concentration values by dividing by the geometric mean of the minimum and maximum positive finite values. Rescaling provides better numerical stability in cases where distributions are failing to fit. The estimates and goodness-of-fit statistics are unaffected. 
 4. Format the plot using inputs in the sidebar and **download the plot** as PNG or RDS and the **goodness of fit table** as CSV or XLSX. Select units to display on the x-axis of the plot.

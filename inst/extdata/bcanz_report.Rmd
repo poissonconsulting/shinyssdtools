@@ -22,6 +22,7 @@ title: "ssdtools BCANZ Report"
 params:
   toxicant: NA
   dists: NA
+  non_bcanz_dists: NA
   fit_plot: NA
   gof_table: NA
   model_average_plot: NA
@@ -48,6 +49,21 @@ The app is built from the R package [ssdtools](https://cran.r-project.org/web/pa
 **ssdtools version:** `r utils::packageVersion("ssdtools")`  
 **shinyssdtools version:** `r utils::packageVersion("shinyssdtools")`  
 **R version:** `r gsub("R version ", "", R.version$version.string)`   
+
+```{r, results="asis"}
+non_bcanz <- params$non_bcanz_dists
+non_bcanz <- non_bcanz[!is.na(non_bcanz)]
+if (length(non_bcanz)) {
+  cat(
+    "**Note:** The distribution set includes ",
+    paste0("`", non_bcanz, "`", collapse = ", "),
+    ", which ", if (length(non_bcanz) == 1) "is" else "are",
+    " not in the default BCANZ distribution set. ",
+    "The distributions were fitted with `ssd_fit_dists()` using the settings of `ssd_fit_bcanz()`.\n",
+    sep = ""
+  )
+}
+```
 
 \newpage
 

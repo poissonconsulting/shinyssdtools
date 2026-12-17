@@ -263,14 +263,41 @@ mod_rcode_server <- function(id, translations, data_mod, fit_mod, predict_mod) {
         ")"
       )
 
+      left_str <- fit_mod$conc_column() |> make.names()
+      if (length(fit_mod$non_bcanz_dists())) {
+        fit_code <- c(
+          "# ssd_fit_bcanz() only accepts BCANZ distributions so",
+          "# ssd_fit_dists() is used with the settings of ssd_fit_bcanz()",
+          paste0("dist <- ssd_fit_dists("),
+          paste0("  data,"),
+          paste0("  left = '", left_str, "',"),
+          paste0("  dists = ", dists_str, ","),
+          paste0("  nrow = 6L,"),
+          paste0("  rescale = ", fit_mod$rescale(), ","),
+          paste0("  reweight = FALSE,"),
+          paste0("  computable = FALSE,"),
+          paste0("  at_boundary_ok = TRUE,"),
+          paste0("  all_dists = FALSE,"),
+          paste0("  min_pmix = ssd_min_pmix(nrow(data)),"),
+          paste0("  range_shape1 = c(0.05, 20),"),
+          paste0("  range_shape2 = c(0.05, 20),"),
+          paste0("  silent = TRUE"),
+          ")"
+        )
+      } else {
+        fit_code <- c(
+          paste0("dist <- ssd_fit_bcanz("),
+          paste0("  data,"),
+          paste0("  left = '", left_str, "',"),
+          paste0("  dists = ", dists_str, ","),
+          paste0("  silent = TRUE,"),
+          paste0("  rescale = ", fit_mod$rescale()),
+          ")"
+        )
+      }
+
       c(
-        paste0("dist <- ssd_fit_bcanz("),
-        paste0("  data,"),
-        paste0("  left = '", fit_mod$conc_column() |> make.names(), "',"),
-        paste0("  dists = ", dists_str, ","),
-        paste0("  silent = TRUE,"),
-        paste0("  rescale = ", fit_mod$rescale()),
-        ")",
+        fit_code,
         "",
         plot_code,
         save_plot,

@@ -702,6 +702,30 @@ translations <- dplyr::bind_rows(
     spanish = "Reescalar datos antes de ajustar"
   ),
   dplyr::tibble(
+    id = "ui_2nonbcanz",
+    english = "Allow non-BCANZ distributions",
+    french = "Autoriser les distributions non BCANZ",
+    spanish = "Permitir distribuciones no BCANZ"
+  ),
+  dplyr::tibble(
+    id = "ui_2bcanzgroup",
+    english = "BCANZ distributions",
+    french = "Distributions BCANZ",
+    spanish = "Distribuciones BCANZ"
+  ),
+  dplyr::tibble(
+    id = "ui_2nonbcanzgroup",
+    english = "Non-BCANZ distributions",
+    french = "Distributions non BCANZ",
+    spanish = "Distribuciones no BCANZ"
+  ),
+  dplyr::tibble(
+    id = "ui_fiterror",
+    english = "The distributions could not be fitted:",
+    french = "Les distributions n'ont pas pu \u00eatre ajust\u00e9es :",
+    spanish = "No se pudieron ajustar las distribuciones:"
+  ),
+  dplyr::tibble(
     id = "ui_xmax",
     english = "X-axis maximum",
     french = "Maximum de l'axe des X",

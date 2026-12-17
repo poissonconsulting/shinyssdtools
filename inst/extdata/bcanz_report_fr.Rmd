@@ -22,6 +22,7 @@ title: "Rapport «ssdtools BCANZ»"
 params:
   toxicant: NA
   dists: NA
+  non_bcanz_dists: NA
   fit_plot: NA
   gof_table: NA
   model_average_plot: NA
@@ -47,6 +48,24 @@ Le progiciel est construite à partir du progiciel R [ssdtools](https://cran.r-p
 **Version de progiciel de «ssdtools»:** `r utils::packageVersion("ssdtools")`  
 **Version de progiciel de «shinyssdtools»:** `r utils::packageVersion("shinyssdtools")`  
 **Version de progiciel de «R»:** `r gsub("R version ", "", R.version$version.string)`   
+
+```{r, results="asis"}
+non_bcanz <- params$non_bcanz_dists
+non_bcanz <- non_bcanz[!is.na(non_bcanz)]
+if (length(non_bcanz)) {
+  cat(
+    "**Remarque :** L'ensemble de distributions comprend ",
+    paste0("`", non_bcanz, "`", collapse = ", "),
+    if (length(non_bcanz) == 1) {
+      ", qui ne fait pas partie de l'ensemble de distributions BCANZ par défaut. "
+    } else {
+      ", qui ne font pas partie de l'ensemble de distributions BCANZ par défaut. "
+    },
+    "Les distributions ont été ajustées avec `ssd_fit_dists()` en utilisant les paramètres de `ssd_fit_bcanz()`.\n",
+    sep = ""
+  )
+}
+```
 
 \newpage
 

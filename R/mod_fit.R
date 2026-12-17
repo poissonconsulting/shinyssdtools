@@ -56,11 +56,19 @@ mod_fit_ui <- function(id) {
                 "Select distributions to fit"
               ),
               multiple = TRUE,
-              choices = c(default.dists, extra.dists),
+              choices = default.dists,
               selected = default.dists,
               options = list(
                 "plugins" = list("remove_button")
               )
+            ),
+            checkboxInput(
+              ns("allowNonBcanz"),
+              label = span(
+                `data-translate` = "ui_2nonbcanz",
+                "Allow non-BCANZ distributions"
+              ),
+              value = FALSE
             ),
             checkboxInput(
               ns("rescale"),
@@ -121,6 +129,7 @@ mod_fit_ui <- function(id) {
         ),
         div(
           class = "p-3",
+          uiOutput(ns("fitError")),
           conditionalPanel(
             condition = paste_js('has_fit', ns),
             card(
@@ -221,7 +230,8 @@ mod_fit_server <- function(
     }) |>
       bindEvent(input$selectDist, input$rescale)
 
-    fit_dist <- reactive({
+    # Fit result is the fitdists object or, if the fit fails, the error
+    fit_result <- reactive({
       req(fit_trigger() > 0)
       req(main_nav() == "fit")
       req(data_mod$data())
@@ -237,13 +247,16 @@ mod_fit_server <- function(
       dists <- input$selectDist
       rescale <- input$rescale
 
-      safe_try(ssdtools::ssd_fit_bcanz(
-        data,
-        left = conc,
-        dists = dists,
-        silent = TRUE,
-        rescale = rescale
-      ))
+      tryCatch(
+        fit_dists_bcanz(
+          data,
+          left = conc,
+          dists = dists,
+          rescale = rescale,
+          silent = TRUE
+        ),
+        error = function(e) e
+      )
     }) |>
       bindCache(
         input$selectConc,
@@ -252,6 +265,63 @@ mod_fit_server <- function(
         data_mod$data()
       ) |>
       bindEvent(fit_trigger())
+
+    fit_dist <- reactive({
+      result <- fit_result()
+      if (inherits(result, "error")) {
+        return(NULL)
+      }
+      result
+    })
+
+    fit_error <- reactive({
+      result <- fit_result()
+      if (!inherits(result, "error")) {
+        return(NULL)
+      }
+      conditionMessage(result)
+    })
+
+    observe({
+      if (!is.null(fit_error())) {
+        waiter_gof$hide()
+        waiter_distplot$hide()
+      }
+    }) |>
+      bindEvent(fit_error(), ignoreNULL = FALSE)
+
+    output$fitError <- renderUI({
+      message <- fit_error()
+      req(message)
+      div(
+        class = "alert alert-danger",
+        role = "alert",
+        tr("ui_fiterror", translations()),
+        tags$code(message)
+      )
+    })
+
+    # Non-BCANZ distributions are only offered when the user opts in
+    observe({
+      trans <- translations()
+      selected <- isolate(input$selectDist)
+      if (isTRUE(input$allowNonBcanz)) {
+        choices <- stats::setNames(
+          list(default.dists, extra.dists),
+          c(tr("ui_2bcanzgroup", trans), tr("ui_2nonbcanzgroup", trans))
+        )
+      } else {
+        choices <- default.dists
+        selected <- intersect(selected, default.dists)
+      }
+      updateSelectizeInput(
+        session,
+        "selectDist",
+        choices = choices,
+        selected = selected
+      )
+    }) |>
+      bindEvent(input$allowNonBcanz, translations(), ignoreInit = TRUE)
 
     # Dynamic icon for update button
     output$update_icon <- renderUI({
@@ -519,6 +589,9 @@ mod_fit_server <- function(
         }),
         dists = reactive({
           input$selectDist
+        }),
+        non_bcanz_dists = reactive({
+          non_bcanz_dists(input$selectDist)
         }),
         rescale = reactive({
           input$rescale

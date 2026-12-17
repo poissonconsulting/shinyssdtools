@@ -17,6 +17,53 @@
 
 utils::globalVariables(c(".", "at_bound", "computable", "log_lik", "aic", "aicc", "bic"))
 
+#' Identify distributions outside the BCANZ set
+#' @param dists Character vector of distribution names
+#' @return Character vector of the distributions not in `ssdtools::ssd_dists_bcanz()`
+#' @keywords internal
+non_bcanz_dists <- function(dists) {
+  setdiff(dists, ssdtools::ssd_dists_bcanz())
+}
+
+#' Fit distributions with the BCANZ settings
+#'
+#' Uses `ssdtools::ssd_fit_bcanz()` when all distributions are in the BCANZ set.
+#' Otherwise uses `ssdtools::ssd_fit_dists()` with the settings of
+#' `ssdtools::ssd_fit_bcanz()`, which only accepts BCANZ distributions.
+#' @param data A data frame
+#' @param left A string of the name of the concentration column
+#' @param dists Character vector of distribution names
+#' @param rescale A flag specifying whether to rescale the concentrations
+#' @param silent A flag specifying whether to suppress warnings
+#' @return A fitdists object
+#' @keywords internal
+fit_dists_bcanz <- function(data, left, dists, rescale, silent = TRUE) {
+  if (!length(non_bcanz_dists(dists))) {
+    return(ssdtools::ssd_fit_bcanz(
+      data,
+      left = left,
+      dists = dists,
+      silent = silent,
+      rescale = rescale
+    ))
+  }
+  ssdtools::ssd_fit_dists(
+    data,
+    left = left,
+    dists = dists,
+    nrow = 6L,
+    rescale = rescale,
+    reweight = FALSE,
+    computable = FALSE,
+    at_boundary_ok = TRUE,
+    all_dists = FALSE,
+    min_pmix = ssdtools::ssd_min_pmix(nrow(data)),
+    range_shape1 = c(0.05, 20),
+    range_shape2 = c(0.05, 20),
+    silent = silent
+  )
+}
+
 #' Safely try an expression and return NULL on error
 #' @param expr An R expression to evaluate
 #' @param silent Logical indicating whether to suppress error messages (default: TRUE)

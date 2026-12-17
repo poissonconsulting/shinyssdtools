@@ -283,3 +283,67 @@ test_that("validation fails if wrong conc col", {
     }
   )
 })
+
+# Non-BCANZ distributions ------------------------------------------------------
+
+test_that("fit includes non-BCANZ distributions and returns them", {
+  testServer(
+    mod_fit_server,
+    args = fit_args,
+    {
+      session$setInputs(
+        selectConc = "Conc",
+        allowNonBcanz = TRUE,
+        selectDist = c("lnorm", "gamma", "gompertz"),
+        rescale = FALSE,
+        updateFit = 1
+      )
+      session$flushReact()
+
+      returned <- session$returned
+      expect_s3_class(returned$fit_dist(), "fitdists")
+      expect_true("gompertz" %in% names(returned$fit_dist()))
+      expect_identical(returned$non_bcanz_dists(), "gompertz")
+      expect_true(returned$has_fit())
+    }
+  )
+})
+
+test_that("non_bcanz_dists is empty for BCANZ distributions", {
+  testServer(
+    mod_fit_server,
+    args = fit_args,
+    {
+      session$setInputs(
+        selectConc = "Conc",
+        selectDist = c("lnorm", "gamma"),
+        rescale = FALSE,
+        updateFit = 1
+      )
+      session$flushReact()
+
+      expect_identical(session$returned$non_bcanz_dists(), character(0))
+    }
+  )
+})
+
+test_that("failed fit shows an error message and has no fit", {
+  testServer(
+    mod_fit_server,
+    args = fit_args,
+    {
+      session$setInputs(
+        selectConc = "Conc",
+        selectDist = "notadist",
+        rescale = FALSE,
+        updateFit = 1
+      )
+      session$flushReact()
+
+      returned <- session$returned
+      expect_null(returned$fit_dist())
+      expect_false(returned$has_fit())
+      expect_match(output$fitError$html, "could not be fitted")
+    }
+  )
+})

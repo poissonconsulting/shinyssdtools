@@ -125,3 +125,41 @@ test_that("format_r_code converts double quotes to single quotes", {
   expect_match(result, "'world'")
   expect_false(grepl('"hello"', result))
 })
+
+test_that("non_bcanz_dists returns distributions outside the BCANZ set", {
+  expect_identical(non_bcanz_dists(c("lnorm", "gamma")), character(0))
+  expect_identical(
+    non_bcanz_dists(c("lnorm", "burrIII3", "gompertz")),
+    c("burrIII3", "gompertz")
+  )
+})
+
+test_that("fit_dists_bcanz matches ssd_fit_bcanz for BCANZ distributions", {
+  data <- clean_ssd_data(boron.data)
+  dists <- c("lnorm", "gamma")
+  expect_identical(
+    ssdtools::estimates(fit_dists_bcanz(data, "Conc", dists, rescale = FALSE)),
+    ssdtools::estimates(ssdtools::ssd_fit_bcanz(data, dists = dists, silent = TRUE))
+  )
+})
+
+test_that("fit_dists_bcanz fits non-BCANZ distributions with the BCANZ settings", {
+  data <- clean_ssd_data(boron.data)
+  fit <- fit_dists_bcanz(
+    data,
+    "Conc",
+    c("lnorm", "gamma", "gompertz"),
+    rescale = FALSE
+  )
+  expect_s3_class(fit, "fitdists")
+  expect_identical(names(fit), c("lnorm", "gamma", "gompertz"))
+  bcanz_fit <- ssdtools::ssd_fit_bcanz(
+    data,
+    dists = c("lnorm", "gamma"),
+    silent = TRUE
+  )
+  bcanz_terms <- ssdtools::tidy(bcanz_fit)
+  fit_terms <- ssdtools::tidy(fit)
+  fit_terms <- fit_terms[fit_terms$dist %in% c("lnorm", "gamma"), ]
+  expect_identical(fit_terms$est, bcanz_terms$est)
+})
